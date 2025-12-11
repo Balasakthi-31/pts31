@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Reset Password</title><link rel="stylesheet" href="style.css" /></head>
+<body>
+<main class="container"><div class="card">
+  <h2>Reset password</h2>
+  <form id="reset-form">
+    <label>New password <input id="new-pass" type="password" required minlength="6"></label>
+    <button class="btn primary" type="submit">Set new password</button>
+  </form>
+  <div id="reset-msg" class="small muted mt"></div>
+</div></main>
+<div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  (function(){
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const msg = document.getElementById('reset-msg');
+    if(!token){ msg.textContent='No token provided.'; return; }
+    document.getElementById('reset-form').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const password = document.getElementById('new-pass').value;
+      if(window.backendAvailable){
+        try {
+          const res = await fetch(window.backendBase + '/api/reset-password', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token, password }) });
+          const j = await res.json();
+          if(res.ok) msg.innerHTML = 'Password reset successful. <a href="index.html">Sign in</a>'; else msg.textContent = j?.message || 'Reset failed.';
+        } catch(e){ msg.textContent='Request failed.'; }
+      } else {
+        msg.textContent = 'Mock: password would be reset (no backend).';
+      }
+    });
+  })();
+</script></body></html>

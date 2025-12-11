@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Contact — PlayToStudy</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="icon" sizes="32x32" href="assets/favicon-32.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="logo"><img src="assets/logo.png" class="logo-img"/><span>PlayToStudy</span></a>
+    <nav>
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="upload.html" class="nav-link">Upload</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a id="signout-link" href="#" class="nav-link">Sign out</a>
+      <button id="darkToggle" class="icon-btn">🌙</button>
+    </nav>
+  </header>
+   
+  <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+
+  <main class="container">
+    <div class="card">
+      <h2>Contact Us</h2>
+      <p class="muted">Have feedback, questions, or want to integrate PlayToStudy at scale? Drop a message.</p>
+      <form id="contact-form">
+        <label>Name <input type="text" id="contact-name" required></label>
+        <label>Email <input type="email" id="contact-email" required></label>
+        <label>Message <textarea id="contact-msg" rows="5" required></textarea></label>
+        <div class="form-row">
+          <button class="btn primary" type="submit">Send</button>
+        </div>
+        <div id="contact-res" class="small muted mt"></div>
+      </form>
+    </div>
+
+    <footer class="footer">
+      <div>© PlayToStudy</div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      // Mock contact — in production send to backend
+      document.getElementById('contact-res').textContent = 'Thanks! Message sent (mock).';
+      setTimeout(()=> { document.getElementById('contact-res').textContent=''; document.getElementById('contact-form').reset(); }, 2500);
+    });
+    document.getElementById('darkToggle').addEventListener('click', toggleDarkMode);
+    document.getElementById('signout-link').addEventListener('click', (e)=>{e.preventDefault(); signOut();});
+  </script>
+</body>
+</html>

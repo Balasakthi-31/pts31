@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Verify Email</title><link rel="stylesheet" href="style.css" />
+</head><body>
+  <main class="container">
+    <div class="card">
+      <h2>Email verification</h2>
+      <div id="msg">Verifying...</div>
+    </div>
+  </main>
+  <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+ </div>
+
+<script src="app.js"></script>
+<script>
+  (async ()=>{
+    const p = new URLSearchParams(window.location.search);
+    const token = p.get('token');
+    const msg = document.getElementById('msg');
+    if(!token) { msg.textContent='No token provided.'; return; }
+    if(window.backendAvailable){
+      try {
+        const res = await fetch(window.backendBase + '/api/verify-email', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token })});
+        const j = await res.json();
+        if(res.ok) msg.innerHTML = 'Email verified. <a href="index.html">Sign in</a>';
+        else msg.textContent = j?.message || 'Verification failed';
+      } catch(e){ msg.textContent='Verification request failed.'; }
+    } else {
+      msg.innerHTML = 'Mock verification — backend not configured.';
+    }
+  })();
+</script>
+</body></html>

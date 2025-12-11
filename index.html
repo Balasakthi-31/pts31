@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PlayToStudy — Sign In / Sign Up</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" sizes="32x32" href="assets/favicon-32.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="index.html" class="logo">
+      <img src="assets/logo.png" alt="PlayToStudy" class="logo-img"/>
+      <span>PlayToStudy</span>
+    </a>
+    <div class="top-actions">
+      <button id="darkToggle" class="icon-btn" title="Toggle dark mode">🌙</button>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </div>
+  </header>
+   
+    <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+
+  <!-- HERO -->
+  <section class="hero">
+    <img src="assets/logo.png
+    " class="hero-logo bounce glow" alt="PlayToStudy Logo">
+    <h1>PlayToStudy</h1>
+    <p class="tagline">Transform study materials into interactive game-based learning.</p>
+  </section>
+
+  <main class="container">
+    <section class="card split">
+      <div>
+        <h2>Sign In</h2>
+        <form id="signin-form">
+          <label>Email <input type="email" id="signin-email" required /></label>
+          <label>Password <input type="password" id="signin-password" required /></label>
+          <div class="form-row">
+            <button type="submit" class="btn primary">Sign In</button>
+            <a href="reset-request.html" class="link muted">Forgot password?</a>
+          </div>
+          <div id="signin-msg" class="small muted"></div>
+        </form>
+      </div>
+
+      <div>
+        <h2>Create Account</h2>
+        <form id="signup-form">
+          <label>Name <input type="text" id="signup-name" required /></label>
+          <label>Email <input type="email" id="signup-email" required /></label>
+          <label>Password <input type="password" id="signup-password" required minlength="6" /></label>
+          <label>Role
+            <select id="signup-role">
+              <option value="student" selected>Student</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <div class="form-row">
+            <button type="submit" class="btn primary">Sign Up</button>
+          </div>
+          <div id="signup-msg" class="small muted"></div>
+        </form>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>© PlayToStudy — Learn by playing</div>
+      <small class="muted">Demo: data stored locally unless backend enabled.</small>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // handlers using functions from app.js
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim().toLowerCase();
+      const password = document.getElementById('signup-password').value;
+      const role = document.getElementById('signup-role').value;
+      const msg = document.getElementById('signup-msg');
+      msg.textContent = '';
+      try {
+        // create locally and optionally call backend create-user
+        await createUser({ name, email, password, role });
+        // request verification email (backend) if available
+        if (window.backendAvailable) {
+          await requestEmailVerification(email);
+          msg.textContent = 'Account created. Verification email sent — check your inbox.';
+        } else {
+          msg.textContent = 'Account created locally. (No backend configured for email verification.)';
+        }
+        setTimeout(()=> window.location = 'dashboard.html', 900);
+      } catch (err) {
+        msg.textContent = err.message || 'Error creating account';
+      }
+    });
+
+    document.getElementById('signin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signin-email').value.trim().toLowerCase();
+      const password = document.getElementById('signin-password').value;
+      const msg = document.getElementById('signin-msg');
+      msg.textContent = '';
+      try {
+        await signIn({ email, password });
+        const cur = getCurrentUser();
+        msg.textContent = 'Signed in. Redirecting...';
+        setTimeout(()=> window.location = (cur.role==='admin')? 'admin.html' : 'dashboard.html', 600);
+      } catch (err) {
+        msg.textContent = err.message || 'Sign-in failed';
+      }
+    });
+
+    // dark mode toggle
+    document.getElementById('darkToggle').addEventListener('click', () => {
+      toggleDarkMode();
+    });
+  </script>
+</body>
+</html>

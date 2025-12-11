@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PlayToStudy — Upload Materials</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" sizes="32x32" href="assets/favicon-32.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="dashboard.html" class="logo">
+      <img src="assets/logo.png" class="logo-img" alt="PlayToStudy"/>
+      <span>PlayToStudy</span>
+    </a>
+    <nav>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="play.html" class="nav-link">Play</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+      <a id="signout-link" href="#" class="nav-link">Sign out</a>
+      <button id="darkToggle" class="icon-btn">🌙</button>
+    </nav>
+  </header>
+   <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+ </div>
+
+
+  <main class="container">
+    <div class="card">
+      <h2>Upload Study Material</h2>
+      <label class="muted small">Supported formats: .txt, .pdf (mock), .jpg, .png</label>
+      <input type="file" id="file-input" accept=".txt,.pdf,.jpg,.jpeg,.png">
+      <div id="extract-actions" class="form-row">
+        <button id="extract-btn" class="btn primary">Extract Text (OCR mock)</button>
+        <button id="clear-upload" class="btn">Clear</button>
+      </div>
+      <div id="extracted" class="mt small muted">No text extracted yet.</div>
+    </div>
+
+    <div class="card">
+      <h2>AI Game Generator</h2>
+      <div class="form-row">
+        <label>Game type
+          <select id="game-type">
+            <option value="mcq">Multiple Choice</option>
+            <option value="tf">True / False</option>
+            <option value="fill">Fill in the blanks</option>
+            <option value="flash">Flashcards</option>
+          </select>
+        </label>
+        <label>Count <input type="number" id="game-count" value="5" min="1" max="50"></label>
+        <button id="gen-btn" class="btn primary">Generate</button>
+      </div>
+      <div id="gen-msg" class="mt small muted"></div>
+      <h3 class="mt">Generated Preview</h3>
+      <pre id="preview-area" class="mt small"></pre>
+    </div>
+
+    <footer class="footer">
+      <div>© PlayToStudy</div><small class="muted">Upload demo uses mock OCR; integrate backend for real OCR/email.</small>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    ensureSignedIn();
+    // wire up upload handling from app.js
+    document.getElementById('signout-link').addEventListener('click', (e)=>{e.preventDefault(); signOut();});
+    document.getElementById('darkToggle').addEventListener('click', toggleDarkMode);
+
+    const fileInput = document.getElementById('file-input');
+    const extractBtn = document.getElementById('extract-btn');
+    const extractedDiv = document.getElementById('extracted');
+    let extractedText = '';
+
+    extractBtn.addEventListener('click', async () => {
+      const file = fileInput.files[0];
+      if (!file) return alert('Choose a file first');
+      extractedDiv.textContent = 'Extracting...';
+      // mock OCR or read text file
+      if (file.type.startsWith('text/')) {
+        const txt = await file.text(); extractedText = txt;
+      } else {
+        // if backendAvailable, you'd send file to backend; else mock
+        if (window.backendAvailable) {
+          // real upload API expected: /api/upload -> then /api/ocr
+          try {
+            const form = new FormData(); form.append('file', file);
+            const up = await fetch(window.backendBase + '/api/upload', { method:'POST', body: form });
+            const j = await up.json();
+            // call OCR using returned id
+            const ocr = await fetch(window.backendBase + '/api/ocr', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ sourceFileId: j.id })});
+            const jo = await ocr.json(); extractedText = jo.text;
+          } catch(e) { extractedText = `Mock OCR fallback: ${file.name}`; }
+        } else {
+          extractedText = `Mock OCR extracted text from ${file.name}.`;
+        }
+      }
+      extractedDiv.textContent = extractedText.slice(0, 1200);
+      // save for generator
+      sessionStorage.setItem('playtostudy_extracted', JSON.stringify({ text: extractedText }));
+    });
+
+    document.getElementById('gen-btn').addEventListener('click', async () => {
+      const text = (JSON.parse(sessionStorage.getItem('playtostudy_extracted') || 'null') || {}).text;
+      if(!text) return alert('Extract some text first.');
+      const type = document.getElementById('game-type').value;
+      const count = Number(document.getElementById('game-count').value || 5);
+      const questions = mockGenerate(type, text, count);
+      sessionStorage.setItem('playtostudy_generated', JSON.stringify(questions));
+      document.getElementById('gen-msg').textContent = `Generated ${questions.length} items.`;
+      document.getElementById('preview-area').textContent = JSON.stringify(questions.slice(0,10), null, 2);
+    });
+  </script>
+</body>
+</html>

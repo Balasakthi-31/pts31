@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PlayToStudy — Play</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" sizes="32x32" href="assets/favicon-32.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="dashboard.html" class="logo"><img src="assets/logo.png" class="logo-img"/><span>PlayToStudy</span></a>
+    <nav>
+      <a href="upload.html" class="nav-link">Upload</a>
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+      <a id="signout-link" href="#" class="nav-link">Sign out</a>
+      <button id="darkToggle" class="icon-btn">🌙</button>
+    </nav>
+  </header>
+   
+  <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+
+  <main class="container">
+    <section class="card">
+      <h2>Play Generated Game</h2>
+      <div id="game-area"></div>
+    </section>
+
+    <footer class="footer">
+      <div>© PlayToStudy</div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    ensureSignedIn();
+    document.getElementById('signout-link').addEventListener('click', (e)=>{e.preventDefault(); signOut();});
+    document.getElementById('darkToggle').addEventListener('click', toggleDarkMode);
+
+    const generated = JSON.parse(sessionStorage.getItem('playtostudy_generated') || 'null');
+    const root = document.getElementById('game-area');
+
+    if(!generated) {
+      root.innerHTML = '<div class="muted">No generated game found — go to Upload & Generate first.</div>';
+    } else {
+      renderGame(generated, root, (result) => {
+        saveResultForCurrentUser(result);
+        // show success
+        root.innerHTML = `<div class="card"><h3>Session saved</h3><pre>${JSON.stringify(result,null,2)}</pre><p><a href="dashboard.html">Go to Dashboard</a></p></div>`;
+      });
+    }
+  </script>
+</body>
+</html>

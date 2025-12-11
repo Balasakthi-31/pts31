@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>PlayToStudy — Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="icon" sizes="32x32" href="assets/favicon-32.png" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="dashboard.html" class="logo"><img src="assets/logo.png" class="logo-img"/><span>PlayToStudy</span></a>
+    <nav>
+      <a href="upload.html" class="nav-link">Upload</a>
+      <a href="play.html" class="nav-link">Play</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+      <a id="signout-link" href="#" class="nav-link">Sign out</a>
+      <button id="darkToggle" class="icon-btn">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Your Dashboard</h2>
+    <div class="card">
+      <h3>Profile</h3>
+      <div id="profile-area" class="small"></div>
+    </div>
+    
+    <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+    <div class="card">
+      <h3>Your Results</h3>
+      <div id="results-area" class="small"></div>
+    </div>
+
+    <footer class="footer">
+      <div>© PlayToStudy</div>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    ensureSignedIn();
+    document.getElementById('signout-link').addEventListener('click', (e)=>{e.preventDefault(); signOut();});
+    document.getElementById('darkToggle').addEventListener('click', toggleDarkMode);
+
+    const user = getCurrentUser();
+    document.getElementById('profile-area').innerHTML = `Name: ${user.name} <br/> Email: ${user.email} <br/> Role: ${user.role}`;
+
+    const res = getResultsForUser(user.email);
+    const area = document.getElementById('results-area');
+    if(!res || res.length===0) area.textContent = 'No results yet.';
+    else area.innerHTML = '<pre>' + JSON.stringify(res,null,2) + '</pre>';
+  </script>
+</body>
+</html>

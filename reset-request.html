@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <title>Request Password Reset</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+   <body>
+     <main class="container"><div class="card">
+      <h2>Request password reset</h2>
+      <form id="req-form">
+        <label>Email <input id="req-email" type="email" required></label>
+        <button class="btn primary" type="submit">Send reset link</button>
+      </form>
+       <div id="req-msg" class="small muted mt"></div>
+       </div>
+     </main>
+
+     <div id="loader-overlay" style="display:none;">
+  <div class="loader-spin"></div>
+</div>
+
+
+  <script src="app.js"></script>
+ <script>
+  document.getElementById('req-form').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('req-email').value.trim().toLowerCase();
+    const msg = document.getElementById('req-msg');
+    if(window.backendAvailable){
+      try {
+        const res = await fetch(window.backendBase + '/api/request-password-reset', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email })});
+        const j = await res.json(); msg.textContent = j?.message || 'If account exists, reset link sent.';
+      } catch(e){ msg.textContent='Request failed.'; }
+    } else {
+      msg.textContent = 'Mock: reset link would be emailed in production (backend not configured).';
+    }
+  });
+</script>
+</body>
+</html>
